@@ -1,126 +1,183 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Registrarse - Kryvonix Gaming{% endblock %}
+{% block title %}Crear cuenta - Kryvonix Gaming{% endblock %}
 
 {% block content %}
-<section class="min-h-[calc(100vh-200px)] flex items-center justify-center py-12 px-4">
-    <div class="w-full max-w-md">
-        <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-8 shadow-lg">
+<section class="min-h-[calc(100vh-200px)] flex items-center justify-center py-12 px-4 relative overflow-hidden">
+    <!-- Fondo decorativo -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary-500/10 blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-pink-500/10 blur-[120px]"></div>
+    </div>
+
+    <div class="w-full max-w-md relative z-10">
+        <div class="bg-white/80 dark:bg-gray-950/80 backdrop-blur-xl rounded-3xl border border-white/30 dark:border-white/10 p-8 shadow-2xl shadow-primary-500/10 dark:shadow-pink-500/10 transition-all">
             <div class="text-center mb-8">
-                <a href="{% url 'catalog:home' %}" class="inline-flex items-center gap-2 text-2xl font-orbitron font-bold text-primary-600 dark:text-primary-400 mb-6">
-                    <svg class="w-8 h-8" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                        <rect width="32" height="32" rx="8" class="text-primary-600 dark:text-primary-400"/>
-                        <path d="M8 16L14 22L24 10" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
+                <a href="{% url 'catalog:home' %}" class="inline-flex items-center gap-2 text-2xl font-orbitron font-bold text-primary-600 dark:text-primary-400 mb-6 group">
+                    <div class="w-10 h-10 flex items-center justify-center bg-primary-600 dark:bg-primary-400 text-white rounded-2xl font-orbitron text-xl font-bold group-hover:rotate-12 transition-transform duration-300">
+                        K
+                    </div>
                     <span>Kryvonix</span>
                 </a>
-                <h1 class="font-orbitron text-2xl font-bold text-gray-900 dark:text-white mb-2">Crear cuenta</h1>
-                <p class="text-gray-600 dark:text-gray-400">Únete a la comunidad Kryvonix Gaming</p>
+                <h1 class="font-orbitron text-3xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">
+                    Únete a la comunidad
+                </h1>
+                <p class="text-gray-600 dark:text-gray-400">
+                    Crea tu cuenta y comienza a comprar hardware gamer
+                </p>
             </div>
 
             <form method="post" novalidate class="space-y-5">
                 {% csrf_token %}
 
                 {% if form.non_field_errors %}
-                <div class="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 rounded-lg p-4" role="alert">
-                    {% for error in form.non_field_errors %}
-                    <p>{{ error }}</p>
-                    {% endfor %}
+                <div class="bg-red-500/10 dark:bg-red-500/20 border border-red-500/30 dark:border-red-500/40 text-red-600 dark:text-red-400 rounded-xl p-4 flex items-start gap-3" role="alert">
+                    <svg class="w-5 h-5 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                    <div>
+                        {% for error in form.non_field_errors %}
+                        <p class="text-sm font-medium">{{ error }}</p>
+                        {% endfor %}
+                    </div>
                 </div>
                 {% endif %}
 
+                <!-- Nombre y Apellido -->
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Nombre</label>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-gray-400 dark:text-gray-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                            </span>
+                            <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Nombre</label>
+                        </div>
                         {{ form.first_name }}
                         {% if form.first_name.errors %}
-                        <div class="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">{{ form.first_name.errors }}</div>
+                        <div class="mt-1.5 text-sm text-red-600 dark:text-red-400 font-medium" role="alert">{{ form.first_name.errors }}</div>
                         {% endif %}
                     </div>
                     <div>
-                        <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Apellido</label>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-gray-400 dark:text-gray-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                            </span>
+                            <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Apellido</label>
+                        </div>
                         {{ form.last_name }}
                         {% if form.last_name.errors %}
-                        <div class="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">{{ form.last_name.errors }}</div>
+                        <div class="mt-1.5 text-sm text-red-600 dark:text-red-400 font-medium" role="alert">{{ form.last_name.errors }}</div>
                         {% endif %}
                     </div>
                 </div>
 
+                <!-- Usuario -->
                 <div>
-                    <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Usuario</label>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-gray-400 dark:text-gray-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                        </span>
+                        <label for="{{ form.username.id_for_label }}" class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Usuario</label>
+                    </div>
                     {{ form.username }}
                     {% if form.username.errors %}
-                    <div class="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">{{ form.username.errors }}</div>
+                    <div class="mt-1.5 text-sm text-red-600 dark:text-red-400 font-medium" role="alert">{{ form.username.errors }}</div>
                     {% endif %}
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-500">Mínimo 3 caracteres, solo letras, números y @/./+/-/_</p>
                 </div>
 
+                <!-- Email -->
                 <div>
-                    <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-gray-400 dark:text-gray-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </span>
+                        <label for="{{ form.email.id_for_label }}" class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Email</label>
+                    </div>
                     {{ form.email }}
                     {% if form.email.errors %}
-                    <div class="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">{{ form.email.errors }}</div>
+                    <div class="mt-1.5 text-sm text-red-600 dark:text-red-400 font-medium" role="alert">{{ form.email.errors }}</div>
                     {% endif %}
                 </div>
 
+                <!-- Teléfono -->
                 <div>
-                    <label for="{{ form.phone.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Teléfono (opcional)</label>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-gray-400 dark:text-gray-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 011 1v5.28a2 2 0 012 1.52l5.425 5.425a2 2 0 011.52 2H19a2 2 0 012 2v1a2 2 0 01-2 2h-3.28a1 1 0 01-1-1v-5.28a2 2 0 01-2-1.52l-5.425-5.425A2 2 0 017 5z"/></svg>
+                        </span>
+                        <label for="{{ form.phone.id_for_label }}" class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Teléfono (opcional)</label>
+                    </div>
                     {{ form.phone }}
                     {% if form.phone.errors %}
-                    <div class="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">{{ form.phone.errors }}</div>
+                    <div class="mt-1.5 text-sm text-red-600 dark:text-red-400 font-medium" role="alert">{{ form.phone.errors }}</div>
                     {% endif %}
                 </div>
 
+                <!-- Contraseña -->
                 <div>
-                    <label for="{{ form.password1.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Contraseña</label>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-gray-400 dark:text-gray-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4m8 0V7a4 4 0 018 0v4m-8 5.5a3 3 0 11-6 0 3 3 0 006 0z"/></svg>
+                        </span>
+                        <label for="{{ form.password1.id_for_label }}" class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Contraseña</label>
+                    </div>
                     {{ form.password1 }}
                     {% if form.password1.errors %}
-                    <div class="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">{{ form.password1.errors }}</div>
+                    <div class="mt-1.5 text-sm text-red-600 dark:text-red-400 font-medium" role="alert">{{ form.password1.errors }}</div>
                     {% endif %}
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-500">Mínimo 8 caracteres, con mayúscula, minúscula y número</p>
                 </div>
 
+                <!-- Confirmar contraseña -->
                 <div>
-                    <label for="{{ form.password2.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Confirmar contraseña</label>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-gray-400 dark:text-gray-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4m8 0V7a4 4 0 018 0v4m-8 5.5a3 3 0 11-6 0 3 3 0 006 0z"/></svg>
+                        </span>
+                        <label for="{{ form.password2.id_for_label }}" class="block text-sm font-semibold text-gray-700 dark:text-gray-300">Confirmar contraseña</label>
+                    </div>
                     {{ form.password2 }}
                     {% if form.password2.errors %}
-                    <div class="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">{{ form.password2.errors }}</div>
+                    <div class="mt-1.5 text-sm text-red-600 dark:text-red-400 font-medium" role="alert">{{ form.password2.errors }}</div>
                     {% endif %}
                 </div>
 
+                <!-- Newsletter -->
                 <div class="flex items-start gap-3">
                     {{ form.newsletter }}
                     <div class="mt-1">
-                        <label for="{{ form.newsletter.id_for_label }}" class="text-sm text-gray-600 dark:text-gray-400">
-                            Suscribirme al boletín de ofertas y novedades
+                        <label for="{{ form.newsletter.id_for_label }}" class="text-sm text-gray-600 dark:text-gray-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors cursor-pointer">
+                            Suscríbeme al boletín de ofertas y novedades
                         </label>
                     </div>
                 </div>
 
-                <button type="submit" class="btn-primary w-full py-3">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                    </svg>
-                    Crear cuenta
+                <button type="submit" class="btn-primary w-full py-4 text-lg font-orbitron">
+                    <span class="flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                        </svg>
+                        Crear cuenta
+                    </span>
                 </button>
             </form>
 
-            <div class="mt-6 text-center">
+            <div class="mt-8 text-center">
                 <p class="text-gray-600 dark:text-gray-400 text-sm">
                     ¿Ya tienes cuenta?
-                    <a href="{% url 'accounts:login' %}" class="text-primary-600 dark:text-primary-400 font-medium hover:underline ml-1">Inicia sesión</a>
+                    <a href="{% url 'accounts:login' %}" class="text-primary-600 dark:text-primary-400 font-semibold hover:text-primary-500 dark:hover:text-primary-300 transition-colors ml-1">
+                        Inicia sesión
+                    </a>
                 </p>
             </div>
 
-            <p class="mt-4 text-center text-xs text-gray-500 dark:text-gray-500">
+            <p class="mt-4 text-center text-xs text-gray-500 dark:text-gray-500 leading-relaxed">
                 Al registrarte, aceptas nuestros
-                <a href="#" class="text-primary-600 dark:text-primary-400 hover:underline">Términos y condiciones</a>
+                <a href="#" class="text-primary-600 dark:text-primary-400 hover:underline font-medium">Términos y condiciones</a>
                 y
-                <a href="#" class="text-primary-600 dark:text-primary-400 hover:underline">Política de privacidad</a>.
+                <a href="#" class="text-primary-600 dark:text-primary-400 hover:underline font-medium">Política de privacidad</a>.
             </p>
         </div>
     </div>
 </section>
 {% endblock %}
-
