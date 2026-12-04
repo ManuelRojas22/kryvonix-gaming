@@ -16,9 +16,36 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # MIDDLEWARE += ['debug_toolbar.middleware.DebugToolbarMiddleware']
 # INTERNAL_IPS = ['127.0.0.1']
 
-# Disable caching in development
+# Local memory cache for development (speeds up context processors and views)
 CACHES = {
     'default': {
-        'BACKEND': 'django.core.cache.backends.dummy.DummyCache',
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'vexor-dev-cache',
+        'TIMEOUT': 300,  # 5 minutes default
+        'OPTIONS': {
+            'MAX_ENTRIES': 1000,
+            'CULL_FREQUENCY': 3,
+        },
     }
+}
+
+# WhiteNoise for serving static files efficiently (compressed + cached)
+INSTALLED_APPS = [
+    'whitenoise.runserver_nostatic',  # Replaces runserver static handler
+] + INSTALLED_APPS
+
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # Compresses and caches static files
+] + MIDDLEWARE[1:]
+
+# WhiteNoise settings
+WHITENOISE_USE_FINDERS = True
+WHITENOISE_AUTOREFRESH = True  # Auto-reload static files in dev
+WHITENOISE_MAX_AGE = 31536000  # 1 year browser cache for static files
+WHITENOISE_COMPRESSION_EXTENSIONS = ['css', 'js', 'svg', 'woff2']
+
+# SQLite optimizations
+DATABASES['default']['OPTIONS'] = {
+    'init_command': "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA cache_size=-20000;",
 }

@@ -3,8 +3,10 @@ Views for VEXOR GAMING Catalog app.
 """
 from django.shortcuts import render, get_object_or_404
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.db.models import Q, Count
+from django.db.models import Q, Count, Case, When, IntegerField, F
 from django.conf import settings
+from django.views.decorators.cache import cache_page
+from django.views.decorators.vary import vary_on_cookie
 from .models import Product, Category, Brand
 
 
@@ -18,6 +20,8 @@ def handler500(request):
     return render(request, '500.html', status=500)
 
 
+@vary_on_cookie
+@cache_page(60 * 2)  # Cache for 2 minutes
 def home(request):
     """Home page with hero, featured products, best sellers, new arrivals."""
     featured_products = Product.objects.filter(
@@ -45,6 +49,8 @@ def home(request):
     return render(request, 'catalog/home.html', context)
 
 
+@vary_on_cookie
+@cache_page(60 * 2)  # Cache for 2 minutes
 def shop(request, category_slug=None):
     """Shop page with filtering, sorting, and pagination."""
     products = Product.objects.filter(is_active=True).select_related('brand', 'category').prefetch_related('images')
@@ -102,9 +108,13 @@ def shop(request, category_slug=None):
     }
     order_by = sort_options.get(sort, '-created_at')
     if sort == 'discount':
-        # Custom ordering: has_discount first, then by discount percent
-        products = products.extra(
-            select={'has_discount': 'CASE WHEN discount_price IS NOT NULL AND discount_price < price THEN 1 ELSE 0 END'}
+        # Custom ordering: products with discount first, then by discount amount
+        products = products.annotate(
+            has_discount=Case(
+                When(discount_price__isnull=False, discount_price__lt=F('price'), then=1),
+                default=0,
+                output_field=IntegerField(),
+            )
         ).order_by('-has_discount', '-discount_price')
     else:
         products = products.order_by(order_by)
