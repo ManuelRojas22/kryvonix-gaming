@@ -160,6 +160,8 @@ def shop(request, category_slug=None):
     return render(request, 'catalog/shop.html', context)
 
 
+@vary_on_cookie
+@cache_page(60 * 5)  # Cache for 5 minutes
 def product_detail(request, slug):
     """Product detail page with gallery, specs, and related products."""
     product = get_object_or_404(
