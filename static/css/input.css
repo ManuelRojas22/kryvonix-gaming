@@ -6,8 +6,38 @@
     display: none !important;
 }
 
-/* Base styles */
+/* CSS Variables para temas claro y oscuro */
 @layer base {
+  :root {
+    --vexor-bg-body: #f8fafc;
+    --vexor-bg-card: #ffffff;
+    --vexor-bg-hover: #f1f5f9;
+    --vexor-border: #e2e8f0;
+    --vexor-text: #0f172a;
+    --vexor-text-secondary: #475569;
+    --vexor-text-muted: #64748b;
+    --vexor-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --vexor-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --vexor-glass: rgba(255, 255, 255, 0.7);
+    --vexor-input-bg: #ffffff;
+    --vexor-input-border: #cbd5e1;
+  }
+
+  .dark {
+    --vexor-bg-body: #020617;
+    --vexor-bg-card: #0f172a;
+    --vexor-bg-hover: #1e293b;
+    --vexor-border: #334155;
+    --vexor-text: #f8fafc;
+    --vexor-text-secondary: #cbd5e1;
+    --vexor-text-muted: #94a3b8;
+    --vexor-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.2);
+    --vexor-shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.3), 0 8px 10px -6px rgb(0 0 0 / 0.2);
+    --vexor-glass: rgba(15, 23, 42, 0.7);
+    --vexor-input-bg: #1e293b;
+    --vexor-input-border: #475569;
+  }
+
   html {
     scroll-behavior: smooth;
   }
@@ -28,6 +58,8 @@
 
   body {
     @apply antialiased;
+    background-color: var(--vexor-bg-body);
+    color: var(--vexor-text);
   }
 
   ::selection {
@@ -44,13 +76,31 @@
     @apply w-2 h-2;
   }
   ::-webkit-scrollbar-track {
-    @apply bg-gray-100 dark:bg-gray-900;
+    background-color: var(--vexor-bg-body);
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-gray-300 dark:bg-gray-700 rounded-full hover:bg-gray-400 dark:hover:bg-gray-600;
+    background-color: var(--vexor-border);
+    @apply rounded-full hover:bg-gray-400 dark:hover:bg-gray-600 transition-colors;
   }
   ::-webkit-scrollbar-corner {
-    @apply bg-gray-100 dark:bg-gray-900;
+    background-color: var(--vexor-bg-body);
+  }
+
+  /* Prevenir flash de contenido sin estilo al cambiar tema */
+  [data-theme] {
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  /* Transition suave entre temas */
+  .transition-theme,
+  * {
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  /* Evitar transición en elementos que no deberían cambiar */
+  .no-theme-transition,
+  .no-theme-transition * {
+    transition: none !important;
   }
 }
 
@@ -92,19 +142,28 @@
   /* Input styles */
   .input-base {
     @apply w-full px-4 py-3 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all duration-200;
+    background-color: var(--vexor-input-bg);
+    border-color: var(--vexor-input-border);
   }
 
   .input-error {
     @apply border-red-500 focus:ring-red-500;
   }
 
-  /* Card styles */
+  /* Card styles - mejorado para ambos temas */
   .card-base {
-    @apply bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition-shadow duration-300;
+    @apply rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition-all duration-300;
+    background-color: var(--vexor-bg-card);
+    border-color: var(--vexor-border);
   }
 
   .card-hover {
-    @apply card-base hover:shadow-xl hover:border-primary-500/50;
+    @apply card-base hover:shadow-xl hover:border-primary-500/50 transform hover:-translate-y-1;
+  }
+
+  .card-elevated {
+    @apply card-base shadow-lg;
+    box-shadow: var(--vexor-shadow-lg);
   }
 
   /* Badge styles */
@@ -136,6 +195,57 @@
   /* Section spacing */
   .section {
     @apply py-12 lg:py-20;
+  }
+
+  /* Section backgrounds mejorados */
+  .section-light {
+    background-color: var(--vexor-bg-body);
+  }
+
+  .section-dark {
+    background-color: var(--vexor-bg-card);
+    border-color: var(--vexor-border);
+  }
+
+  /* Glassmorphism refinado */
+  .glass {
+    @apply bg-white/60 dark:bg-white/5 backdrop-blur-md border border-white/30 dark:border-white/10;
+    background-color: var(--vexor-glass);
+  }
+
+  .glass-dark {
+    @apply bg-gray-900/50 backdrop-blur-md border border-gray-700/50;
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary-500 via-pink-500 to-primary-500 bg-clip-text text-transparent;
+  }
+
+  .gradient-text-cyan {
+    @apply bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent;
+  }
+
+  /* Hide scrollbar */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Skeleton loading states */
+  .skeleton {
+    @apply animate-pulse rounded-lg bg-gray-200 dark:bg-gray-700;
+  }
+
+  .skeleton-text {
+    @apply h-4 w-full mb-2 bg-gray-200 dark:bg-gray-700 rounded;
+  }
+
+  .skeleton-text-lg {
+    @apply h-4 w-3/4 mb-2 bg-gray-200 dark:bg-gray-700 rounded;
   }
 }
 
