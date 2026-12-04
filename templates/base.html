@@ -48,8 +48,10 @@
         Saltar al contenido principal
     </a>
 
-    <!-- Navbar -->
+    <!-- Navbar (oculto en login/registro) -->
+    {% if request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'register' %}
     {% include 'partials/navbar.html' %}
+    {% endif %}
 
     <!-- Main Content -->
     <main id="main-content" class="flex-1">
