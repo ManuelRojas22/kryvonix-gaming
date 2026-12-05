@@ -34,7 +34,7 @@
                     id="sort-select"
                     name="sort"
                     @change="window.location.href = '{% url 'catalog:shop' %}' + '?' + new URLSearchParams({...Object.fromEntries(new URLSearchParams(window.location.search)), sort: $event.target.value}).toString()"
-                    class="bg-gray-800 dark:bg-gray-800 border border-gray-700 text-white px-4 py-2 rounded-lg appearance-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
+                    class="bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white px-4 py-2 rounded-lg appearance-none focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer"
                 >
                     {% for value, label in sort_options %}
                     <option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>
