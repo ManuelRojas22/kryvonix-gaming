@@ -48,8 +48,8 @@
         Saltar al contenido principal
     </a>
 
-    <!-- Navbar (oculto en login/registro) -->
-    {% if request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'register' %}
+    <!-- Navbar (oculto en login/registro y reset de contraseña) -->
+    {% if request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'register' and request.resolver_match.url_name != 'password_reset_request' %}
     {% include 'partials/navbar.html' %}
     {% endif %}
 
