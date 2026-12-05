@@ -5,125 +5,177 @@
 {% block title %}Carrito - Kryvonix Gaming{% endblock %}
 
 {% block content %}
-<section class="py-12 px-4">
+<section class="py-12 px-4 min-h-[calc(100vh-200px)]">
     <div class="max-w-7xl mx-auto">
-        <div class="mb-8">
-            <h1 class="font-orbitron text-3xl font-bold text-gray-900 dark:text-white mb-2">Carrito de compras</h1>
-            <p class="text-gray-600 dark:text-gray-400">{{ cart.item_count }} producto{{ cart.item_count|pluralize }} en tu carrito</p>
+        <!-- Header -->
+        <div class="mb-10 relative">
+            <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent"></div>
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                    <h1 class="font-orbitron text-4xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">
+                        Carrito de compras
+                    </h1>
+                    <p class="text-lg text-gray-500 dark:text-gray-400">
+                        {{ cart.item_count }} producto{{ cart.item_count|pluralize }} en tu carrito
+                    </p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="{% url 'catalog:shop' %}" class="btn-ghost px-6 py-3 font-bold font-orbitron">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                        Seguir comprando
+                    </a>
+                    <a href="{% url 'catalog:wishlist_detail' %}" class="px-6 py-3 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-bold font-orbitron rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                        Lista de deseos
+                    </a>
+                </div>
+            </div>
         </div>
 
         {% if cart.items.exists %}
-        <div class="grid lg:grid-cols-3 gap-8">
+        <div class="grid lg:grid-cols-12 gap-8">
             <!-- Cart Items -->
-            <div class="lg:col-span-2 space-y-4">
-                {% for item in cart.items.all %}
-                <div class="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4 flex gap-4" data-item-id="{{ item.id }}">
-                    <!-- Product Image -->
-                    <div class="relative w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800">
-                        {% if item.product.primary_image %}
-                        <img src="{{ item.product.primary_image.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
-                        {% else %}
-                        <div class="w-full h-full flex items-center justify-center text-gray-400">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                            </svg>
-                        </div>
-                        {% endif %}
-                    </div>
+            <div class="lg:col-span-8 space-y-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="font-orbitron text-xl font-bold text-gray-900 dark:text-white">Productos</h3>
+                    <button type="button" onclick="if(confirm('¿Vaciar todo el carrito?')){ document.getElementById('clear-cart-form').submit(); }" class="text-sm text-red-500 dark:text-red-400 font-medium hover:underline flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        Vaciar carrito
+                    </button>
+                    <form id="clear-cart-form" method="post" action="{% url 'cart:clear' %}" class="hidden">
+                        {% csrf_token %}
+                    </form>
+                </div>
 
-                    <!-- Product Info -->
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-start justify-between gap-4">
-                            <div class="flex-1 min-w-0">
-                                <h3 class="font-medium text-gray-900 dark:text-white truncate">
+                <div class="space-y-5">
+                    {% for item in cart.items.all %}
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-5 flex gap-5 group hover:border-primary-500/50 transition-all duration-300" data-item-id="{{ item.id }}">
+                        <!-- Product Image -->
+                        <div class="relative w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 shadow-inner">
+                            {% if item.product.primary_image %}
+                            <img src="{{ item.product.primary_image.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            {% else %}
+                            <div class="w-full h-full flex items-center justify-center text-gray-400">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2-2v12a2 2 0 002 2z"/></svg>
+                            </div>
+                            {% endif %}
+                            <span class="absolute top-2 left-2 bg-white/90 dark:bg-gray-800/90 text-primary-600 dark:text-primary-400 text-xs font-bold px-2 py-1 rounded-md shadow-sm">
+                                {{ item.product.brand.name }}
+                            </span>
+                        </div>
+
+                        <!-- Product Info -->
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-bold text-gray-900 dark:text-white text-lg truncate">
                                     <a href="{{ item.product.get_absolute_url }}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">{{ item.product.name }}</a>
                                 </h3>
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ item.product.brand.name }}</p>
-                                <p class="text-sm font-semibold text-gray-900 dark:text-white mt-1">${{ item.unit_price|floatformat:2 }}</p>
+                                <form method="post" action="{% url 'cart:remove' item.id %}" class="ml-2">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors p-2" aria-label="Eliminar {{ item.product.name }}">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    </button>
+                                </form>
                             </div>
-                            <form method="post" action="{% url 'cart:remove' item.id %}" class="flex-shrink-0">
-                                {% csrf_token %}
-                                <button type="submit" class="text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition-colors p-1" aria-label="Eliminar {{ item.product.name }}">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                </button>
-                            </form>
-                        </div>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{{ item.product.description|truncatechars:80 }}</p>
 
-                        <!-- Quantity Selector -->
-                        <div class="mt-4 flex items-center gap-4">
-                            <form method="post" action="{% url 'cart:update' item.id %}" class="flex items-center gap-2">
-                                {% csrf_token %}
-                                <input type="hidden" name="quantity" value="{{ item.quantity|add:'-1' }}">
-                                <button type="submit" {% if item.quantity <= 1 %}disabled{% endif %} class="w-8 h-8 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-colors" aria-label="Disminuir cantidad">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
-                                </button>
-                            </form>
-                            <span class="w-10 text-center font-semibold text-gray-900 dark:text-white">{{ item.quantity }}</span>
-                            <form method="post" action="{% url 'cart:update' item.id %}" class="flex items-center gap-2">
-                                {% csrf_token %}
-                                <input type="hidden" name="quantity" value="{{ item.quantity|add:'1' }}">
-                                <button type="submit" {% if item.quantity >= item.product.stock %}disabled{% endif %} class="w-8 h-8 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-colors" aria-label="Aumentar cantidad">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                                </button>
-                            </form>
-                            <div class="ml-auto text-sm text-gray-500 dark:text-gray-400">
-                                Stock: {{ item.product.stock }}
+                            <!-- Quantity and Price -->
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-800">
+                                <div class="flex items-center gap-3">
+                                    <form method="post" action="{% url 'cart:update' item.id %}" class="flex items-center gap-2">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="quantity" value="{{ item.quantity|add:'-1' }}">
+                                        <button type="submit" {% if item.quantity <= 1 %}disabled{% endif %} class="w-9 h-9 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-all">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/></svg>
+                                        </button>
+                                    </form>
+                                    <span class="w-10 text-center font-bold text-gray-900 dark:text-white bg-gray-50 dark:bg-gray-800 rounded-lg px-2 border border-gray-200 dark:border-gray-700">{{ item.quantity }}</span>
+                                    <form method="post" action="{% url 'cart:update' item.id %}" class="flex items-center gap-2">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="quantity" value="{{ item.quantity|add:'1' }}">
+                                        <button type="submit" {% if item.quantity >= item.product.stock %}disabled{% endif %} class="w-9 h-9 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-all">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <div class="text-right">
+                                    <span class="block font-bold text-gray-900 dark:text-white">${{ item.unit_price|floatformat:2 }}</span>
+                                    <span class="block text-sm text-gray-500 dark:text-gray-500">Unitario</span>
+                                </div>
+
+                                <div class="text-right">
+                                    <span class="block font-orbitron font-bold text-primary-600 dark:text-primary-400">${{ item.total_price|floatformat:2 }}</span>
+                                    <span class="block text-xs text-gray-500 dark:text-gray-500">Subtotal</span>
+                                </div>
                             </div>
-                        </div>
 
-                        <!-- Item Total -->
-                        <div class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between">
-                            <span class="text-sm text-gray-500 dark:text-gray-400">Subtotal</span>
-                            <span class="font-semibold text-gray-900 dark:text-white">${{ item.total_price|floatformat:2 }}</span>
+                            <div class="mt-2 text-xs text-gray-400 dark:text-gray-500 flex items-center gap-2">
+                                <svg class="w-3 h-3 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>Stock disponible: <span class="font-bold {% if item.product.stock > 0 %}text-green-600 dark:text-green-400{% else %}text-red-600 dark:text-red-400{% endif %}">{{ item.product.stock }}</span></span>
+                            </div>
                         </div>
                     </div>
+                    {% endfor %}
                 </div>
-                {% endfor %}
             </div>
 
             <!-- Cart Summary -->
-            <div class="lg:col-span-1">
-                <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-6 sticky top-24">
-                    <h2 class="font-orbitron text-xl font-bold text-gray-900 dark:text-white mb-6">Resumen del pedido</h2>
+            <div class="lg:col-span-4">
+                <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 p-7 sticky top-24 shadow-lg">
+                    <h2 class="font-orbitron text-xl font-bold text-gray-900 dark:text-white mb-7">Resumen del pedido</h2>
 
-                    <dl class="space-y-4 mb-6">
-                        <div class="flex justify-between">
-                            <dt class="text-gray-600 dark:text-gray-400">Subtotal ({{ cart.item_count }} items)</dt>
-                            <dd class="font-medium text-gray-900 dark:text-white">${{ cart.total_price|floatformat:2 }}</dd>
+                    <dl class="space-y-5 mb-8">
+                        <div class="flex justify-between items-center">
+                            <dt class="text-gray-600 dark:text-gray-400 text-sm font-medium">Subtotal</dt>
+                            <dd class="font-semibold text-gray-900 dark:text-white">${{ cart.total_price|floatformat:2 }}</dd>
                         </div>
-                        <div class="flex justify-between text-green-600 dark:text-green-400">
-                            <dt class="text-gray-600 dark:text-gray-400">Envío</dt>
-                            <dd class="font-medium">Gratis (pedidos > $100)</dd>
+                        <div class="flex justify-between items-center">
+                            <dt class="text-gray-600 dark:text-gray-400 text-sm font-medium">Envío</dt>
+                            <dd class="font-medium text-green-600 dark:text-green-400 flex items-center gap-1">
+                                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M5 13l18-11c.71-.41 1.58-.41 2.29 0l18 11c.67.39.98 1.32.75 2.08l-1.58 5c-.18.59-.78.97-1.42.79l-10-8c-.65-.53-1.7-.53-2.26 0l-10 8c-.64.18-1.24-.2-1.42-.79l-1.58-5c-.23-.76.08-1.69.75-2.08z"/></svg>
+                                Gratis (pedidos > $100)
+                            </dd>
                         </div>
-                        <div class="flex justify-between text-sm text-gray-500 dark:text-gray-500">
+                        <div class="flex justify-between items-center text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                             <dt>Impuestos estimados</dt>
-                            <dd>Incluidos</dd>
+                            <dd class="font-medium">Incluidos</dd>
                         </div>
                     </dl>
 
-                    <div class="border-t border-gray-200 dark:border-gray-800 pt-4 mb-6">
-                        <div class="flex justify-between text-lg">
-                            <dt class="font-semibold text-gray-900 dark:text-white">Total</dt>
-                            <dd class="font-orbitron font-bold text-primary-600 dark:text-primary-400">${{ cart.total_price|floatformat:2 }}</dd>
+                    <div class="border-t border-gray-200 dark:border-gray-800 pt-6 mb-7">
+                        <div class="flex justify-between items-center text-xl">
+                            <dt class="font-bold text-gray-900 dark:text-white">Total</dt>
+                            <dd class="font-orbitron font-black text-primary-600 dark:text-primary-400">${{ cart.total_price|floatformat:2 }}</dd>
                         </div>
                     </div>
 
-                    <a href="{% url 'orders:checkout' %}" class="btn-primary w-full py-3 text-center" {% if cart.total_price < 100 %}style="opacity: 0.7;"{% endif %}>
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7z"/></svg>
-                        Ir al checkout
-                    </a>
+                    <div class="space-y-3">
+                        <a href="{% url 'orders:checkout' %}" class="btn-primary w-full py-4 text-lg font-bold font-orbitron flex items-center justify-center gap-2 shadow-lg shadow-primary-600/30 hover:shadow-primary-600/50 active:scale-95 transition-all" {% if cart.total_price < 100 %}style="opacity: 0.6; pointer-events: none;"{% endif %}>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7z"/></svg>
+                            Ir al checkout
+                        </a>
 
-                    {% if cart.total_price < 100 %}
-                    <p class="mt-3 text-center text-sm text-gray-500 dark:text-gray-500">
-                        Añade ${{ 100|sub:cart.total_price|floatformat:2 }} más para envío gratis
-                    </p>
-                    {% endif %}
+                        {% if cart.total_price < 100 %}
+                        <p class="text-center text-sm text-gray-500 dark:text-gray-400">
+                            <span class="font-bold">Faltan ${{ 100|sub:cart.total_price|floatformat:2 }}</span> para envío gratis
+                        </p>
+                        <div class="w-full h-1 bg-gray-200 dark:bg-gray-700 rounded-full mt-3 overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-primary-500 to-pink-500" style="width: {{ cart.total_price|floatformat:0 }}%"></div>
+                        </div>
+                        {% else %}
+                        <div class="flex items-center justify-center gap-2 text-green-600 dark:text-green-400 text-sm font-bold mb-2">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M22 11c0-4.99-4.01-9-9-9s-9 4.01-9 9 4.01 9 9 9 9-4.01 9-9zm-2 4h-2v2h-2v-2h-2v-2h2v-2h2v2h2v2h2v-2z"/></svg>
+                            Envío gratis aplicado
+                        </div>
+                        {% endif %}
+                    </div>
                 </div>
 
                 <!-- Continue Shopping -->
                 <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-800">
-                    <a href="{% url 'catalog:shop' %}" class="btn-secondary w-full text-center">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    <a href="{% url 'catalog:shop' %}" class="btn-secondary w-full py-3 text-center font-bold font-orbitron flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                         Seguir comprando
                     </a>
                 </div>
@@ -131,14 +183,19 @@
         </div>
         {% else %}
         <!-- Empty Cart -->
-        <div class="text-center py-20 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800">
-            <svg class="w-24 h-24 mx-auto text-gray-300 dark:text-gray-600 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-            </svg>
-            <h2 class="font-orbitron text-2xl font-bold text-gray-900 dark:text-white mb-3">Tu carrito está vacío</h2>
-            <p class="text-gray-600 dark:text-gray-400 mb-8 max-w-md mx-auto">Aún no has añadido productos. Explora nuestro catálogo y encuentra lo que necesitas.</p>
-            <a href="{% url 'catalog:shop' %}" class="btn-primary inline-flex">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        <div class="text-center py-24 bg-white dark:bg-gray-900 rounded-3xl border border-gray-200 dark:border-gray-800 shadow-xl">
+            <div class="relative w-32 h-32 mx-auto mb-8 flex items-center justify-center">
+                <svg class="w-24 h-24 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                </svg>
+                <div class="absolute -inset-1 bg-gradient-to-r from-primary-500 to-pink-500 rounded-3xl blur opacity-30 animate-pulse"></div>
+            </div>
+            <h2 class="font-orbitron text-3xl font-bold text-gray-900 dark:text-white mb-4">Tu carrito está vacío</h2>
+            <p class="text-lg text-gray-600 dark:text-gray-400 mb-10 max-w-lg mx-auto leading-relaxed">
+                Aún no has añadido productos. Explora nuestro catálogo y encuentra todo lo que necesitas para tu setup gamer.
+            </p>
+            <a href="{% url 'catalog:shop' %}" class="btn-primary inline-flex items-center gap-2 px-8 py-4 text-lg font-bold font-orbitron shadow-lg shadow-primary-600/30 hover:shadow-primary-600/50 active:scale-95 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                 Ir a la tienda
             </a>
         </div>
@@ -146,4 +203,3 @@
     </div>
 </section>
 {% endblock %}
-
