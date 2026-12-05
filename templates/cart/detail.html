@@ -20,7 +20,7 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-4">
-                    <a href="{% url 'catalog:shop' %}" class="btn-ghost px-6 py-3 font-bold font-orbitron">
+                    <a href="{% url 'catalog:shop' %}" class="btn-ghost px-6 py-3 font-bold font-orbitron w-full md:w-auto justify-center md:justify-start">
                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                         Seguir comprando
                     </a>
@@ -180,18 +180,19 @@
         {% else %}
         <!-- Empty Cart -->
         <div class="text-center py-24 bg-white dark:bg-gray-900 rounded-3xl border border-gray-200 dark:border-gray-800 shadow-xl">
-            <div class="relative w-32 h-32 mx-auto mb-8 flex items-center justify-center">
-                <svg class="w-24 h-24 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <div class="relative w-40 h-40 mx-auto mb-10 flex items-center justify-center">
+                <div class="relative z-10 w-24 h-24 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                </svg>
-                <div class="absolute -inset-1 bg-gradient-to-r from-primary-500 to-pink-500 rounded-3xl blur opacity-30 animate-pulse"></div>
+                </div>
+                <div class="absolute -inset-1 bg-gradient-to-r from-primary-500/40 to-pink-500/40 rounded-3xl blur-[80px] animate-pulse"></div>
+                <div class="absolute -inset-1 bg-gradient-to-r from-primary-500/20 to-pink-500/20 rounded-3xl blur-[40px]"></div>
             </div>
-            <h2 class="font-orbitron text-3xl font-bold text-gray-900 dark:text-white mb-4">Tu carrito está vacío</h2>
+            <h2 class="font-orbitron text-3xl font-black text-gray-900 dark:text-white mb-4 tracking-tight">Tu carrito está vacío</h2>
             <p class="text-lg text-gray-600 dark:text-gray-400 mb-10 max-w-lg mx-auto leading-relaxed">
                 Aún no has añadido productos. Explora nuestro catálogo y encuentra todo lo que necesitas para tu setup gamer.
             </p>
-            <a href="{% url 'catalog:shop' %}" class="btn-primary inline-flex items-center gap-2 px-8 py-4 text-lg font-bold font-orbitron shadow-lg shadow-primary-600/30 hover:shadow-primary-600/50 active:scale-95 transition-all">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            <a href="{% url 'catalog:shop' %}" class="btn-primary inline-flex items-center gap-2 px-10 py-5 text-lg font-bold font-orbitron shadow-2xl shadow-primary-600/30 hover:shadow-primary-600/60 active:scale-95 transition-all duration-300">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
                 Ir a la tienda
             </a>
         </div>
