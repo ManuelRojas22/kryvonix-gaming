@@ -1,0 +1,14 @@
+<style>
+    #login-home-link { color: #334155; background: rgba(255,255,255,.92); border-color: rgba(6,182,212,.3); box-shadow: 0 8px 24px rgba(8,47,73,.10); letter-spacing: .01em; }
+    #login-home-link:hover { color: #0e7490; background: #fff; border-color: rgba(6,182,212,.75); box-shadow: 0 10px 28px rgba(8,145,178,.18); }
+    #login-home-link .back-icon { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 9999px; color: #0891b2; background: rgba(6,182,212,.10); transition: background .2s, color .2s, transform .2s; }
+    #login-home-link:hover .back-icon { color: #fff; background: #0891b2; transform: translateX(-2px); }
+    html.dark #login-home-link { color: #e2e8f0; background: rgba(8,17,34,.9); border-color: rgba(34,211,238,.28); box-shadow: 0 8px 28px rgba(0,0,0,.3), 0 0 18px rgba(6,182,212,.08); }
+    html.dark #login-home-link:hover { color: #fff; background: #0c1b30; border-color: rgba(103,232,249,.7); box-shadow: 0 10px 30px rgba(0,0,0,.35), 0 0 22px rgba(6,182,212,.18); }
+    html.dark #login-home-link .back-icon { color: #67e8f9; background: rgba(34,211,238,.12); }
+    html.dark #login-home-link:hover .back-icon { color: #082f49; background: #67e8f9; }
+</style>
+<a id="login-home-link" href="{% url 'catalog:home' %}" style="position: absolute; top: 1.5rem; left: 1.5rem;" class="group z-50 inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold backdrop-blur-md transition duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2">
+    <span class="back-icon" aria-hidden="true"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg></span>
+    <span>Volver al inicio</span>
+</a>
