@@ -443,7 +443,7 @@
         const calcDiscountPercent = document.getElementById('calculatedDiscountPercent');
 
         function cleanNumber(val) {
-            if (!val) return 0;
+            if (val == null || val === '') return 0;
             return parseFloat(String(val).replace(/[^0-9.]/g, '')) || 0;
         }
 
@@ -549,10 +549,10 @@
                 updatePricePreview();
             });
 
-            // Also trigger on change/keyup for robustness
+            // Trigger on change/blur for robustness
             [priceInput, discountInput, discountPercentInput].forEach(el => {
                 el.addEventListener('change', updatePricePreview);
-                el.addEventListener('keyup', updatePricePreview);
+                el.addEventListener('blur', updatePricePreview);
             });
 
             updatePricePreview(); // Initial
