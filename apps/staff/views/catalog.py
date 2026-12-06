@@ -521,8 +521,9 @@ def reports_data(request):
         sales_values.append(float(day_total or 0))
     
     # Category chart
+    from django.db.models import F
     category_sales = OrderItem.objects.filter(order__in=current_orders, order__payment_status='pagado').select_related('product__category').values('product__category__name').annotate(
-        revenue=Sum('subtotal'),
+        revenue=Sum(F('unit_price') * F('quantity')),
         units=Sum('quantity')
     ).order_by('-revenue')[:8]
     
@@ -530,11 +531,11 @@ def reports_data(request):
     cat_values = [float(c['revenue'] or 0) for c in category_sales]
     
     # Top products
-    top_products = OrderItem.objects.filter(order__in=current_orders, order__payment_status='pagado').select_related('product__category', 'product__brand', 'product__images').values(
+    top_products = OrderItem.objects.filter(order__in=current_orders, order__payment_status='pagado').select_related('product__category', 'product__brand').values(
         'product__id', 'product__name', 'product__brand__name', 'product__category__name'
     ).annotate(
         units_sold=Sum('quantity'),
-        revenue=Sum('subtotal')
+        revenue=Sum(F('unit_price') * F('quantity'))
     ).order_by('-units_sold')[:10]
     
     top_products_data = []
@@ -568,7 +569,7 @@ def reports_data(request):
     
     # Low stock products
     from apps.catalog.models import Product
-    low_stock = Product.objects.filter(is_active=True, stock__lte=5, stock__gt=0).select_related('category', 'brand', 'images')[:10]
+    low_stock = Product.objects.filter(is_active=True, stock__lte=5, stock__gt=0).select_related('category', 'brand').prefetch_related('images')[:10]
     low_stock_data = []
     for p in low_stock:
         img = p.images.first()
@@ -585,7 +586,7 @@ def reports_data(request):
         'product__category__name'
     ).annotate(
         units_sold=Sum('quantity'),
-        revenue=Sum('subtotal')
+        revenue=Sum(F('unit_price') * F('quantity'))
     ).order_by('-revenue')[:10]
     
     top_categories_data = []
