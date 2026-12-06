@@ -10,14 +10,6 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body class="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center p-4" x-data="theme()" x-init="init()">
-    <!-- Loading overlay -->
-    <div id="login-loading" class="fixed inset-0 z-50 bg-gray-900/90 dark:bg-gray-950/90 flex items-center justify-center hidden" aria-label="Cargando">
-        <div class="text-center">
-            <div class="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-            <p class="text-cyan-400 font-semibold text-lg animate-pulse">Iniciando sesión...</p>
-        </div>
-    </div>
-
     <div class="w-full max-w-md">
         <!-- Logo -->
         <div class="text-center mb-8">
@@ -30,7 +22,7 @@
 
         <!-- Login Card -->
         <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 p-8">
-            <form method="post" action="{% url 'staff:login' %}" class="space-y-6" onsubmit="return handleLoginSubmit(event)">
+            <form method="post" action="{% url 'staff:login' %}" class="space-y-6">
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
 
@@ -132,14 +124,6 @@
                 lucide.createIcons();
             }
         });
-
-        function handleLoginSubmit(e) {
-            e.preventDefault();
-            document.getElementById('login-loading').classList.remove('hidden');
-            setTimeout(() => {
-                e.target.submit();
-            }, 2000);
-        }
     </script>
 </body>
 </html>

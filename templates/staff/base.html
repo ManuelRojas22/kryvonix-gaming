@@ -49,13 +49,6 @@
     {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-gray-50 dark:bg-gray-950 min-h-screen font-inter antialiased" x-data="theme()">
-    <!-- Loading overlay -->
-    <div id="staff-loading" class="fixed inset-0 z-50 bg-gray-900/90 dark:bg-gray-950/90 flex items-center justify-center hidden" aria-label="Cargando">
-        <div class="text-center">
-            <div class="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-            <p id="staff-loading-msg" class="text-cyan-400 font-semibold text-lg animate-pulse">Procesando...</p>
-        </div>
-    </div>
     <!-- Mobile sidebar overlay -->
     <div x-cloak x-show="sidebarOpen" x-transition:enter="transition-opacity ease-linear duration-300" x-transition:enter-start="opacity-0" x-transition:leave="transition-opacity ease-linear duration-300" x-transition:leave-end="opacity-0" class="fixed inset-0 z-40 bg-black/50 lg:hidden" @click="sidebarOpen = false" aria-hidden="true"></div>
 
@@ -179,7 +172,7 @@
                             <a href="{% url 'accounts:profile' %}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">Mi perfil</a>
                             <a href="{% url 'admin:index' %}" target="_blank" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">Django Admin</a>
                             <hr class="my-1 border-gray-200 dark:border-gray-700">
-                            <form action="{% url 'accounts:logout' %}" method="post" onsubmit="return handleLogoutSubmit(event)">
+                            <form action="{% url 'accounts:logout' %}" method="post">
                                 {% csrf_token %}
                                 <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700">Cerrar sesión</button>
                             </form>
@@ -254,21 +247,6 @@
                 lucide.createIcons();
             }
         });
-
-        function showStaffLoading(msg) {
-            const overlay = document.getElementById('staff-loading');
-            const msgEl = document.getElementById('staff-loading-msg');
-            if (msgEl) msgEl.textContent = msg;
-            if (overlay) overlay.classList.remove('hidden');
-        }
-
-        function handleLogoutSubmit(e) {
-            e.preventDefault();
-            showStaffLoading('Cerrando sesión...');
-            setTimeout(() => {
-                e.target.submit();
-            }, 2000);
-        }
     </script>
 </body>
 </html>
