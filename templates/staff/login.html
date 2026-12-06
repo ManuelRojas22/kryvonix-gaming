@@ -30,7 +30,7 @@
 
         <!-- Login Card -->
         <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 p-8">
-            <form method="post" action="{% url 'staff:login' %}" class="space-y-6" onsubmit="document.getElementById('login-loading').classList.remove('hidden')">
+            <form method="post" action="{% url 'staff:login' %}" class="space-y-6" onsubmit="return handleLoginSubmit(event)">
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
 
@@ -132,6 +132,14 @@
                 lucide.createIcons();
             }
         });
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            document.getElementById('login-loading').classList.remove('hidden');
+            setTimeout(() => {
+                e.target.submit();
+            }, 2000);
+        }
     </script>
 </body>
 </html>

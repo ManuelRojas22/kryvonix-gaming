@@ -179,7 +179,7 @@
                             <a href="{% url 'accounts:profile' %}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">Mi perfil</a>
                             <a href="{% url 'admin:index' %}" target="_blank" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">Django Admin</a>
                             <hr class="my-1 border-gray-200 dark:border-gray-700">
-                            <form action="{% url 'accounts:logout' %}" method="post" onsubmit="showStaffLoading('Cerrando sesión...')">
+                            <form action="{% url 'accounts:logout' %}" method="post" onsubmit="return handleLogoutSubmit(event)">
                                 {% csrf_token %}
                                 <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700">Cerrar sesión</button>
                             </form>
@@ -260,6 +260,14 @@
             const msgEl = document.getElementById('staff-loading-msg');
             if (msgEl) msgEl.textContent = msg;
             if (overlay) overlay.classList.remove('hidden');
+        }
+
+        function handleLogoutSubmit(e) {
+            e.preventDefault();
+            showStaffLoading('Cerrando sesión...');
+            setTimeout(() => {
+                e.target.submit();
+            }, 2000);
         }
     </script>
 </body>
