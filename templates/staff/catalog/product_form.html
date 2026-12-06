@@ -543,6 +543,7 @@ const priceInput = document.querySelector('[name="price"]');
                     input.name = name;
                     input.id = id;
                     if (input.type === 'checkbox') input.checked = false;
+                    else if (input.type === 'hidden') input.value = ''; // limpiar IDs/hidden de filas clonadas
                     else if (input.type !== 'hidden') input.value = '';
                 });
                 newForm.querySelectorAll('label').forEach(label => {
@@ -561,6 +562,29 @@ const priceInput = document.querySelector('[name="price"]');
 
         setupFormset('imageFormset', 'addImageBtn', 'id_images-TOTAL_FORMS');
         setupFormset('specFormset', 'addSpecBtn', 'id_specs-TOTAL_FORMS');
+
+        // Manejar checkboxes "Eliminar": ocultar fila y marcar para que Django la borre al guardar
+        function setupDeleteHandling(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.addEventListener('change', (e) => {
+                const checkbox = e.target;
+                if (checkbox.type === 'checkbox' && checkbox.name && checkbox.name.includes('-DELETE')) {
+                    const row = checkbox.closest('.spec-row');
+                    if (row) {
+                        row.style.display = checkbox.checked ? 'none' : '';
+                    }
+                }
+            });
+            // Ocultar filas ya marcadas para eliminar al cargar (edición)
+            container.querySelectorAll('.spec-row').forEach(row => {
+                const del = row.querySelector('input[type="checkbox"][name*="-DELETE"]');
+                if (del && del.checked) row.style.display = 'none';
+            });
+        }
+
+        setupDeleteHandling('imageFormset');
+        setupDeleteHandling('specFormset');
 
         // Image preview on file select
         document.addEventListener('change', (e) => {
