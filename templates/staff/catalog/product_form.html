@@ -570,33 +570,133 @@
         }
 
         // Dynamic formset handling
-        function setupFormset(containerId, addBtnId, totalFormsId, emptyFormClass) {
+        function setupFormset(containerId, addBtnId, totalFormsId, prefix) {
             const container = document.getElementById(containerId);
             const addBtn = document.getElementById(addBtnId);
             const totalForms = document.getElementById(totalFormsId);
 
             if (!container || !addBtn || !totalForms) return;
 
+            // Función para limpiar una fila clonada o creada
+            function cleanRow(row, formNum) {
+                row.dataset.formIndex = formNum;
+
+                // Actualizar todos los name/id de inputs
+                row.querySelectorAll('input, select, textarea').forEach(input => {
+                    if (input.name) {
+                        input.name = input.name.replace(
+                            /-(\d+)-/,
+                            `-${formNum}-`
+                        );
+                    }
+                    if (input.id) {
+                        input.id = input.id.replace(
+                            /_(\d+)_/,
+                            `_${formNum}_`
+                        );
+                    }
+                    if (input.type === 'checkbox') {
+                        input.checked = false;
+                    } else if (input.type !== 'hidden') {
+                        input.value = '';
+                    }
+                    if (input.type === 'file') {
+                        input.value = '';
+                    }
+                });
+
+                // Actualizar labels
+                row.querySelectorAll('label').forEach(label => {
+                    if (label.htmlFor) {
+                        label.htmlFor = label.htmlFor.replace(
+                            /_(\d+)_/,
+                            `_${formNum}_`
+                        );
+                    }
+                });
+
+                // Remover imágenes de preview clonadas
+                row.querySelectorAll('img').forEach(img => img.remove());
+                row.querySelectorAll('.image-preview').forEach(el => el.remove());
+
+                return row;
+            }
+
             addBtn.addEventListener('click', () => {
                 const formNum = parseInt(totalForms.value);
-                const newForm = container.querySelector('.spec-row').cloneNode(true);
-                newForm.dataset.formIndex = formNum;
 
-                // Update all name/id attributes
-                newForm.querySelectorAll('input, select, textarea').forEach(input => {
-                    const name = input.name.replace(/-\d+-/, `-${formNum}-`);
-                    const id = input.id.replace(/_\d+_/, `_${formNum}_`);
-                    input.name = name;
-                    input.id = id;
-                    if (input.type === 'checkbox') input.checked = false;
-                    else if (input.type === 'hidden') input.value = ''; // limpiar IDs/hidden de filas clonadas
-                    else if (input.type !== 'hidden') input.value = '';
-                });
-                newForm.querySelectorAll('label').forEach(label => {
-                    label.htmlFor = label.htmlFor.replace(/_\d+_/, `_${formNum}_`);
-                });
-                newForm.querySelectorAll('img').forEach(img => img.remove());
+                // Buscar una fila existente para clonar, o crear una vacía
+                const existingRow = container.querySelector('.spec-row');
+                let newForm;
 
+                if (existingRow) {
+                    newForm = existingRow.cloneNode(true);
+                } else {
+                    // No hay filas existentes: crear una vacía basada en el empty_form de Django
+                    const emptyForm = document.querySelector(
+                        `[data-empty-form="${prefix}"], .empty-form-${prefix}`
+                    );
+                    if (emptyForm) {
+                        newForm = emptyForm.cloneNode(true);
+                        newForm.style.display = '';
+                        newForm.classList.remove('empty-form');
+                        newForm.innerHTML = newForm.innerHTML.replace(
+                            /__prefix__/g,
+                            formNum
+                        );
+                    } else {
+                        // Fallback: crear fila mínima para specs
+                        newForm = document.createElement('div');
+                        newForm.className = 'spec-row border border-gray-200 dark:border-gray-700 rounded-lg p-4 bg-gray-50 dark:bg-gray-800/50';
+                        newForm.dataset.formIndex = formNum;
+                        if (prefix === 'specs') {
+                            newForm.innerHTML = `
+                                <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+                                    <div class="flex-1">
+                                        <label for="${prefix}-${formNum}-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Nombre <span class="text-red-500">*</span></label>
+                                        <input type="text" name="${prefix}-${formNum}-name" id="${prefix}-${formNum}-name" placeholder="Ej: Memoria VRAM" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent">
+                                    </div>
+                                    <div class="flex-1">
+                                        <label for="${prefix}-${formNum}-value" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Valor <span class="text-red-500">*</span></label>
+                                        <input type="text" name="${prefix}-${formNum}-value" id="${prefix}-${formNum}-value" placeholder="Ej: 16 GB GDDR6" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent">
+                                    </div>
+                                    <div class="w-24">
+                                        <label for="${prefix}-${formNum}-order" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Orden</label>
+                                        <input type="number" name="${prefix}-${formNum}-order" id="${prefix}-${formNum}-order" value="0" min="0" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent">
+                                    </div>
+                                    <div class="flex items-end">
+                                        <input type="checkbox" name="${prefix}-${formNum}-DELETE" id="${prefix}-${formNum}-DELETE">
+                                        <label for="${prefix}-${formNum}-DELETE" class="ml-2 text-sm text-red-600 dark:text-red-400 cursor-pointer">Eliminar</label>
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            // Fallback para imágenes
+                            newForm.innerHTML = `
+                                <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+                                    <div class="flex-1">
+                                        <label for="${prefix}-${formNum}-image" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Imagen</label>
+                                        <input type="file" name="${prefix}-${formNum}-image" id="${prefix}-${formNum}-image" accept="image/*" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent">
+                                    </div>
+                                    <div class="w-24">
+                                        <label for="${prefix}-${formNum}-order" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Orden</label>
+                                        <input type="number" name="${prefix}-${formNum}-order" id="${prefix}-${formNum}-order" value="0" min="0" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent">
+                                    </div>
+                                    <div class="flex-1">
+                                        <label for="${prefix}-${formNum}-alt_text" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Texto alternativo (SEO)</label>
+                                        <input type="text" name="${prefix}-${formNum}-alt_text" id="${prefix}-${formNum}-alt_text" placeholder="Texto alternativo" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-cyan-500 focus:border-transparent">
+                                    </div>
+                                    <div class="flex items-end">
+                                        <input type="checkbox" name="${prefix}-${formNum}-DELETE" id="${prefix}-${formNum}-DELETE">
+                                        <label for="${prefix}-${formNum}-DELETE" class="ml-2 text-sm text-red-600 dark:text-red-400 cursor-pointer">Eliminar</label>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    }
+                }
+
+                newForm = cleanRow(newForm, formNum);
                 container.appendChild(newForm);
                 totalForms.value = formNum + 1;
 
@@ -606,8 +706,8 @@
             });
         }
 
-        setupFormset('imageFormset', 'addImageBtn', 'id_images-TOTAL_FORMS');
-        setupFormset('specFormset', 'addSpecBtn', 'id_specs-TOTAL_FORMS');
+        setupFormset('imageFormset', 'addImageBtn', 'id_images-TOTAL_FORMS', 'images');
+        setupFormset('specFormset', 'addSpecBtn', 'id_specs-TOTAL_FORMS', 'specs');
 
         // Manejar checkboxes "Eliminar": ocultar fila y marcar para que Django la borre al guardar
         function setupDeleteHandling(containerId) {
