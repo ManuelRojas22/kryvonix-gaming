@@ -433,7 +433,7 @@
         }
 
         // Price preview calculation
-const priceInput = document.querySelector('[name="price"]');
+        const priceInput = document.querySelector('[name="price"]');
         const discountInput = document.querySelector('[name="discount_price"]');
         const discountPercentInput = document.querySelector('[name="discount_percent"]');
         const previewPrice = document.getElementById('previewPrice');
@@ -442,49 +442,80 @@ const priceInput = document.querySelector('[name="price"]');
         const calcDiscountPrice = document.getElementById('calculatedDiscountPrice');
         const calcDiscountPercent = document.getElementById('calculatedDiscountPercent');
 
+        function cleanNumber(val) {
+            if (!val) return 0;
+            return parseFloat(String(val).replace(/[^0-9.]/g, '')) || 0;
+        }
+
         function updatePricePreview() {
-            const price = parseFloat(priceInput.value) || 0;
-            const discount = parseFloat(discountInput.value) || 0;
-            const percent = parseFloat(discountPercentInput.value) || 0;
+            if (!priceInput || !discountInput || !discountPercentInput) return;
+            const price = cleanNumber(priceInput.value);
+            const discount = cleanNumber(discountInput.value);
+            const percent = cleanNumber(discountPercentInput.value);
 
-            previewPrice.textContent = `$${price.toFixed(2)}`;
+            if (previewPrice) previewPrice.textContent = `$${price.toFixed(2)}`;
 
-            // Update calculated fields from discount_percent
+            // Calculate from discount_percent
             if (percent > 0 && percent <= 99 && price > 0) {
                 const calcDiscount = price * (1 - percent / 100);
-                calcDiscountPrice.textContent = `$${calcDiscount.toFixed(2)}`;
-                calcDiscountPercent.textContent = `(-${percent}%)`;
+                if (calcDiscountPrice) {
+                    calcDiscountPrice.textContent = `$${calcDiscount.toFixed(2)}`;
+                    calcDiscountPrice.classList.remove('text-gray-400', 'dark:text-gray-500');
+                    calcDiscountPrice.classList.add('text-gray-900', 'dark:text-white');
+                }
+                if (calcDiscountPercent) {
+                    calcDiscountPercent.textContent = `(-${percent.toFixed(0)}%)`;
+                    calcDiscountPercent.classList.remove('text-gray-400', 'dark:text-gray-500');
+                    calcDiscountPercent.classList.add('text-green-600', 'dark:text-green-400');
+                }
+                // Auto-fill the discount_price field
+                discountInput.value = calcDiscount.toFixed(2);
             } else {
-                calcDiscountPrice.textContent = '—';
-                calcDiscountPercent.textContent = '—';
+                if (calcDiscountPrice) {
+                    calcDiscountPrice.textContent = '—';
+                    calcDiscountPrice.classList.remove('text-gray-900', 'dark:text-white');
+                    calcDiscountPrice.classList.add('text-gray-400', 'dark:text-gray-500');
+                }
+                if (calcDiscountPercent) {
+                    calcDiscountPercent.textContent = '—';
+                    calcDiscountPercent.classList.remove('text-green-600', 'dark:text-green-400');
+                    calcDiscountPercent.classList.add('text-gray-400', 'dark:text-gray-500');
+                }
+                if (percent === 0) discountInput.value = '';
             }
 
-            // Preview uses actual discount_price field
+            // Preview actual discount_price field
             if (discount > 0 && discount < price) {
-                previewDiscountPrice.textContent = `$${discount.toFixed(2)}`;
-                previewDiscountPrice.classList.remove('text-gray-400', 'dark:text-gray-500');
-                previewDiscountPrice.classList.add('text-gray-900', 'dark:text-white');
-
+                if (previewDiscountPrice) {
+                    previewDiscountPrice.textContent = `$${discount.toFixed(2)}`;
+                    previewDiscountPrice.classList.remove('text-gray-400', 'dark:text-gray-500');
+                    previewDiscountPrice.classList.add('text-gray-900', 'dark:text-white');
+                }
                 const savings = price - discount;
                 const pct = ((savings / price) * 100).toFixed(0);
-                previewSavings.textContent = `$${savings.toFixed(2)} (${pct}%)`;
-                previewSavings.classList.remove('text-gray-400', 'dark:text-gray-500');
-                previewSavings.classList.add('text-green-600', 'dark:text-green-400');
+                if (previewSavings) {
+                    previewSavings.textContent = `$${savings.toFixed(2)} (${pct}%)`;
+                    previewSavings.classList.remove('text-gray-400', 'dark:text-gray-500');
+                    previewSavings.classList.add('text-green-600', 'dark:text-green-400');
+                }
             } else {
-                previewDiscountPrice.textContent = '—';
-                previewDiscountPrice.classList.remove('text-gray-900', 'dark:text-white');
-                previewDiscountPrice.classList.add('text-gray-400', 'dark:text-gray-500');
-                previewSavings.textContent = '—';
-                previewSavings.classList.remove('text-green-600', 'dark:text-green-400');
-                previewSavings.classList.add('text-gray-400', 'dark:text-gray-500');
+                if (previewDiscountPrice) {
+                    previewDiscountPrice.textContent = '—';
+                    previewDiscountPrice.classList.remove('text-gray-900', 'dark:text-white');
+                    previewDiscountPrice.classList.add('text-gray-400', 'dark:text-gray-500');
+                }
+                if (previewSavings) {
+                    previewSavings.textContent = '—';
+                    previewSavings.classList.remove('text-green-600', 'dark:text-green-400');
+                    previewSavings.classList.add('text-gray-400', 'dark:text-gray-500');
+                }
             }
         }
 
-        // Sync discount_percent -> discount_price
         if (discountPercentInput && priceInput && discountInput) {
             discountPercentInput.addEventListener('input', function() {
-                const price = parseFloat(priceInput.value) || 0;
-                const percent = parseFloat(this.value) || 0;
+                const price = cleanNumber(priceInput.value);
+                const percent = cleanNumber(this.value);
                 if (percent > 0 && percent <= 99 && price > 0) {
                     const calc = Math.round(price * (1 - percent / 100) * 100) / 100;
                     discountInput.value = calc.toFixed(2);
@@ -494,10 +525,9 @@ const priceInput = document.querySelector('[name="price"]');
                 updatePricePreview();
             });
 
-            // Sync discount_price -> discount_percent (optional, for manual entry)
             discountInput.addEventListener('input', function() {
-                const price = parseFloat(priceInput.value) || 0;
-                const discount = parseFloat(this.value) || 0;
+                const price = cleanNumber(priceInput.value);
+                const discount = cleanNumber(this.value);
                 if (discount > 0 && discount < price) {
                     const pct = Math.round((1 - discount / price) * 100);
                     discountPercentInput.value = pct;
@@ -508,16 +538,21 @@ const priceInput = document.querySelector('[name="price"]');
             });
 
             priceInput.addEventListener('input', function() {
-                // Recalculate if discount_percent is set
-                const percent = parseFloat(discountPercentInput.value) || 0;
+                const percent = cleanNumber(discountPercentInput.value);
                 if (percent > 0 && percent <= 99) {
-                    const price = parseFloat(this.value) || 0;
+                    const price = cleanNumber(this.value);
                     if (price > 0) {
                         const calc = Math.round(price * (1 - percent / 100) * 100) / 100;
                         discountInput.value = calc.toFixed(2);
                     }
                 }
                 updatePricePreview();
+            });
+
+            // Also trigger on change/keyup for robustness
+            [priceInput, discountInput, discountPercentInput].forEach(el => {
+                el.addEventListener('change', updatePricePreview);
+                el.addEventListener('keyup', updatePricePreview);
             });
 
             updatePricePreview(); // Initial
