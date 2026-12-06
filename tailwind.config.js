@@ -4,7 +4,6 @@ module.exports = {
   content: [
     path.join(__dirname, 'templates/**/*.html'),
     path.join(__dirname, 'apps/**/templates/**/*.html'),
-    path.join(__dirname, 'apps/**/*.py'),
     path.join(__dirname, 'static/js/**/*.js'),
   ],
   darkMode: 'class',

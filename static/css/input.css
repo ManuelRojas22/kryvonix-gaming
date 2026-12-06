@@ -91,10 +91,15 @@
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 
-  /* Transition suave entre temas */
-  .transition-theme,
-  * {
-    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+  /* Contención de renderizado para mejorar rendimiento (content-visibility) */
+  [data-visibility] {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 200px;
+  }
+
+  /* Transition suave entre temas (solo propiedades necesarias, no en *) */
+  .transition-theme {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   }
 
   /* Evitar transición en elementos que no deberían cambiar */
