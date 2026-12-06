@@ -18,6 +18,21 @@
     .image-preview .remove-btn { position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .spec-row { transition: all 0.2s; }
     .price-preview { font-family: 'Orbitron', sans-serif; }
+
+    /* Forzar modo oscuro en TinyMCE */
+    #id_description, .tox, .tox-tinymce, .tox-editor-container {
+        background-color: #1f2937 !important;
+    }
+    .tox .tox-editor-container {
+        background-color: #1f2937 !important;
+    }
+    .tox .tox-edit-area__iframe {
+        background-color: #1f2937 !important;
+    }
+    body.mce-content-body {
+        background-color: #1f2937 !important;
+        color: #f9fafb !important;
+    }
 </style>
 {% endblock %}
 
@@ -331,19 +346,16 @@
 
 {% block extra_scripts %}
 <script>
-    // Detect dark mode for TinyMCE
-    const isDark = document.documentElement.classList.contains('dark');
-
-    // Initialize TinyMCE
+    // Initialize TinyMCE (forzar modo oscuro en panel staff)
     tinymce.init({
         selector: '#id_description',
         height: 300,
         menubar: false,
         plugins: 'lists link image table code',
         toolbar: 'undo redo | bold italic underline | bullist numlist | link image | code',
-        skin: isDark ? 'oxide-dark' : 'oxide',
-        content_css: isDark ? 'dark' : 'default',
-        content_style: 'body { font-family: Inter, sans-serif; font-size: 14px; ' + (isDark ? 'background-color: #1f2937; color: #f9fafb;' : '') + ' }',
+        skin: 'oxide-dark',
+        content_css: 'dark',
+        content_style: 'body { font-family: Inter, sans-serif; font-size: 14px; background-color: #1f2937; color: #f9fafb; }',
         setup: (editor) => {
             editor.on('change', () => {
                 editor.save();
@@ -357,7 +369,6 @@
         window.toggleTheme = function() {
             originalToggleTheme();
             setTimeout(() => {
-                const newIsDark = document.documentElement.classList.contains('dark');
                 tinymce.get('id_description')?.destroy();
                 tinymce.init({
                     selector: '#id_description',
@@ -365,9 +376,9 @@
                     menubar: false,
                     plugins: 'lists link image table code',
                     toolbar: 'undo redo | bold italic underline | bullist numlist | link image | code',
-                    skin: newIsDark ? 'oxide-dark' : 'oxide',
-                    content_css: newIsDark ? 'dark' : 'default',
-                    content_style: 'body { font-family: Inter, sans-serif; font-size: 14px; ' + (newIsDark ? 'background-color: #1f2937; color: #f9fafb;' : '') + ' }',
+                    skin: 'oxide-dark',
+                    content_css: 'dark',
+                    content_style: 'body { font-family: Inter, sans-serif; font-size: 14px; background-color: #1f2937; color: #f9fafb; }',
                     setup: (editor) => {
                         editor.on('change', () => {
                             editor.save();
